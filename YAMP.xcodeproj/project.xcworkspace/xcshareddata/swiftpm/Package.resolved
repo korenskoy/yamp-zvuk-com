@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/korenskoy/zvuk-swift.git",
       "state" : {
-        "revision" : "8245d4e39abe93739cc0c01249a6e8a460fe5cb3",
-        "version" : "0.4.7"
+        "revision" : "b344dc90b749f474d5222ce9329ac7479fc235dd",
+        "version" : "0.4.8"
       }
     }
   ],

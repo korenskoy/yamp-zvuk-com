@@ -8,7 +8,7 @@ let package = Package(
         .macOS(.v15),
     ],
     dependencies: [
-        .package(url: "https://github.com/korenskoy/zvuk-swift.git", from: "0.4.7"),
+        .package(url: "https://github.com/korenskoy/zvuk-swift.git", from: "0.4.8"),
         .package(url: "https://github.com/duhnnie/LastFM.swift", from: "1.6.1"),
         .package(url: "https://github.com/realm/SwiftLint", from: "0.58.0"),
     ],
@@ -25,6 +25,13 @@ let package = Package(
             ],
             plugins: [
                 .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLint"),
+            ]
+        ),
+        .testTarget(
+            name: "YAMPTests",
+            dependencies: [
+                "YAMP",
+                .product(name: "ZvukMusic", package: "zvuk-swift"),
             ]
         ),
     ]

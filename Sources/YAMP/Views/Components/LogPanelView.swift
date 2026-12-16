@@ -31,6 +31,11 @@ struct LogPanelView: View {
                 Spacer()
 
                 if store.isVisible {
+                    #if DEBUG
+                    Toggle("Записывать тела запросов и ответов", isOn: $store.logsBodies)
+                        .font(.caption)
+                    #endif
+
                     Button("Очистить") {
                         logStore.clear()
                     }

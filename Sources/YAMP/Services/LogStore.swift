@@ -55,6 +55,14 @@ final class LogStore {
     private(set) var entries: [Entry] = []
     var isVisible = false
 
+    #if DEBUG
+    var logsBodies = false {
+        didSet { client?.logsBodies = logsBodies }
+    }
+
+    @ObservationIgnored private weak var client: ZvukClient?
+    #endif
+
     private static let maxEntries = 500
     private let formatter: DateFormatter = {
         let dateFormatter = DateFormatter()
@@ -63,6 +71,15 @@ final class LogStore {
     }()
 
     func attach(to client: ZvukClient?) {
+        #if DEBUG
+        if self.client !== client {
+            self.client?.logsBodies = false
+        }
+
+        self.client = client
+        client?.logsBodies = logsBodies
+        #endif
+
         client?.onNetworkLog = { [weak self] log in
             Task { @MainActor in
                 self?.append(log)
@@ -76,6 +93,11 @@ final class LogStore {
 
     func formattedTime(_ date: Date) -> String {
         formatter.string(from: date)
+    }
+
+    func appendLocal(operation: String, error: any Error) {
+        guard let appError = AppError.from(error) else { return }
+        appendLocal(operation: operation, error: appError.userMessage)
     }
 
     /// Логирует локальную (не сетевую) ошибку сервиса — чтобы ошибки, не проходящие
@@ -127,7 +149,7 @@ final class LogStore {
             url: log.url,
             statusCode: log.statusCode,
             duration: log.duration,
-            error: log.error,
+            error: log.error.map { Self.networkErrorSummary($0, statusCode: log.statusCode) },
             bytesSent: log.bytesSent,
             bytesReceived: log.bytesReceived,
             requestBody: log.requestBody,
@@ -138,5 +160,32 @@ final class LogStore {
         if entries.count > Self.maxEntries {
             entries.removeFirst(entries.count - Self.maxEntries)
         }
+    }
+
+    static func networkErrorSummary(_ error: String, statusCode: Int?) -> String {
+        // Server error messages can contain user input or credentials.
+        if statusCode == nil,
+           let match = error.range(
+               of: #"^GraphQL (?:[_A-Za-z][_0-9A-Za-z]*|<anonymous>) returned errors:"#,
+               options: .regularExpression
+           ) {
+            return String(error[match].dropLast())
+        }
+
+        if let statusCode {
+            let blocked = "Request blocked by Zvuk anti-bot protection (HTTP \(statusCode))"
+            if error == blocked {
+                return blocked
+            }
+
+            if error.hasPrefix(blocked),
+               let match = error.range(of: #" \[x-sp-crid=[A-Za-z0-9_.:-]{1,128}\]$"#, options: .regularExpression) {
+                return blocked + error[match]
+            }
+
+            return "HTTP \(statusCode)"
+        }
+
+        return "Network request failed"
     }
 }

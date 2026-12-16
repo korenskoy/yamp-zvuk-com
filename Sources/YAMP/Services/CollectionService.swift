@@ -76,7 +76,7 @@ final class CollectionService {
             likedTrackIDs.remove(id)
             do { _ = try await client.unlikeTrack(id) } catch {
                 likedTrackIDs.insert(id)
-                logStore?.appendLocal(operation: "unlikeTrack \(id)", error: "\(error)")
+                logStore?.appendLocal(operation: "unlikeTrack \(id)", error: error)
                 return
             }
             if settings?.isScrobblingEnabled == true { lastFM?.unloveTrack(track) }
@@ -84,7 +84,7 @@ final class CollectionService {
             likedTrackIDs.insert(id)
             do { _ = try await client.likeTrack(id) } catch {
                 likedTrackIDs.remove(id)
-                logStore?.appendLocal(operation: "likeTrack \(id)", error: "\(error)")
+                logStore?.appendLocal(operation: "likeTrack \(id)", error: error)
                 return
             }
             if settings?.isScrobblingEnabled == true { lastFM?.loveTrack(track) }
@@ -100,13 +100,13 @@ final class CollectionService {
             likedArtistIDs.remove(id)
             do { _ = try await client.unlikeArtist(id) } catch {
                 likedArtistIDs.insert(id)
-                logStore?.appendLocal(operation: "unlikeArtist \(id)", error: "\(error)")
+                logStore?.appendLocal(operation: "unlikeArtist \(id)", error: error)
             }
         } else {
             likedArtistIDs.insert(id)
             do { _ = try await client.likeArtist(id) } catch {
                 likedArtistIDs.remove(id)
-                logStore?.appendLocal(operation: "likeArtist \(id)", error: "\(error)")
+                logStore?.appendLocal(operation: "likeArtist \(id)", error: error)
             }
         }
     }
@@ -129,7 +129,7 @@ final class CollectionService {
             userPlaylists = ids.isEmpty ? [] : try await cache.getSimplePlaylists(ids)
         } catch {
             playlistsLoadedVersion = nil
-            logStore?.appendLocal(operation: "loadUserPlaylists", error: "\(error)")
+            logStore?.appendLocal(operation: "loadUserPlaylists", error: error)
         }
     }
 
@@ -141,7 +141,7 @@ final class CollectionService {
             bumpPlaylistsVersion()
         } catch {
             appError = AppError.from(error)
-            logStore?.appendLocal(operation: "addTracksToPlaylist \(playlistId)", error: "\(error)")
+            logStore?.appendLocal(operation: "addTracksToPlaylist \(playlistId)", error: error)
         }
     }
 
@@ -151,13 +151,13 @@ final class CollectionService {
             likedPlaylistIDs.remove(id)
             do { _ = try await client.unlikePlaylist(id) } catch {
                 likedPlaylistIDs.insert(id)
-                logStore?.appendLocal(operation: "unlikePlaylist \(id)", error: "\(error)")
+                logStore?.appendLocal(operation: "unlikePlaylist \(id)", error: error)
             }
         } else {
             likedPlaylistIDs.insert(id)
             do { _ = try await client.likePlaylist(id) } catch {
                 likedPlaylistIDs.remove(id)
-                logStore?.appendLocal(operation: "likePlaylist \(id)", error: "\(error)")
+                logStore?.appendLocal(operation: "likePlaylist \(id)", error: error)
             }
         }
         cache?.invalidateUserPlaylists()
@@ -172,13 +172,13 @@ final class CollectionService {
             likedReleaseIDs.remove(id)
             do { _ = try await client.unlikeRelease(id) } catch {
                 likedReleaseIDs.insert(id)
-                logStore?.appendLocal(operation: "unlikeRelease \(id)", error: "\(error)")
+                logStore?.appendLocal(operation: "unlikeRelease \(id)", error: error)
             }
         } else {
             likedReleaseIDs.insert(id)
             do { _ = try await client.likeRelease(id) } catch {
                 likedReleaseIDs.remove(id)
-                logStore?.appendLocal(operation: "likeRelease \(id)", error: "\(error)")
+                logStore?.appendLocal(operation: "likeRelease \(id)", error: error)
             }
         }
     }

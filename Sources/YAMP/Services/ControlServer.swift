@@ -70,9 +70,9 @@ final class ControlServer {
             listener.start(queue: .main)
             self.listener = listener
             isRunning = true
-            logStore.appendLocal(operation: "ControlServer", error: "listening on 127.0.0.1:\(Self.port), token: \(tokenPath.path)")
+            logStore.appendLocal(operation: "ControlServer", error: "listening on 127.0.0.1:\(Self.port)")
         } catch {
-            logStore.appendLocal(operation: "ControlServer.start", error: String(describing: error))
+            logStore.appendLocal(operation: "ControlServer.start", error: error)
         }
     }
 
@@ -113,7 +113,7 @@ final class ControlServer {
         do {
             respond(try await route(path: path, query: query), on: connection)
         } catch {
-            logStore?.appendLocal(operation: "ControlServer \(path)", error: String(describing: error))
+            logStore?.appendLocal(operation: "ControlServer \(path)", error: error)
             respond(["error": String(describing: error)], status: "500 Internal Server Error", on: connection)
         }
     }

@@ -234,7 +234,7 @@ final class PlayerService {
             // Пользователь мог переключить трек, пока резолвился URL — не подменяем актуальный плейбэк.
             guard generation == loadGeneration else { return }
             guard let url = URL(string: urlString) else {
-                logStore?.appendLocal(operation: "loadAndPlay \(track.id)", error: "Некорректный URL потока: \(urlString)")
+                logStore?.appendLocal(operation: "loadAndPlay \(track.id)", error: "Некорректный URL потока")
                 return
             }
 
@@ -247,7 +247,7 @@ final class PlayerService {
         } catch {
             guard generation == loadGeneration else { return }
             isPlaying = false
-            logStore?.appendLocal(operation: "loadAndPlay \(track.id)", error: "\(error)")
+            logStore?.appendLocal(operation: "loadAndPlay \(track.id)", error: error)
         }
     }
 
@@ -446,7 +446,7 @@ final class PlayerService {
             isPlaying = false
             currentTime = 0
             updateNowPlayingPlaybackState()
-            logStore?.appendLocal(operation: "loadMoreWave", error: "\(error)")
+            logStore?.appendLocal(operation: "loadMoreWave", error: error)
         }
     }
 

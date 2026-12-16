@@ -936,7 +936,7 @@
 			repositoryURL = "https://github.com/korenskoy/zvuk-swift.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.4.7;
+				minimumVersion = 0.4.8;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
